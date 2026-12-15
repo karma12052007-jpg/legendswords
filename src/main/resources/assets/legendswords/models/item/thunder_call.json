@@ -1,6 +1,6 @@
 {
-      "parent": "minecraft:item/handheld",
-      "textures": {
-        "layer0": "legendswords:item/thunder_call"
-      }
-    }
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "legendswords:item/thunder_call"
+  }
+}

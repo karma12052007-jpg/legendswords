@@ -1,6 +1,6 @@
 {
-      "parent": "minecraft:item/handheld",
-      "textures": {
-        "layer0": "legendswords:item/stone_warden"
-      }
-    }
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "legendswords:item/stone_warden"
+  }
+}

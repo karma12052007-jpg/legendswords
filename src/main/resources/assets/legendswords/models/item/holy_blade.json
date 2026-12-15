@@ -1,6 +1,6 @@
 {
-      "parent": "minecraft:item/handheld",
-      "textures": {
-        "layer0": "legendswords:item/holy_blade"
-      }
-    }
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "legendswords:item/holy_blade"
+  }
+}
