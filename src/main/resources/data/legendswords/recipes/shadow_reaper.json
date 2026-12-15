@@ -1,0 +1,16 @@
+{
+      "type": "minecraft:crafting_shaped",
+      "pattern": [
+        " X ",
+        " X ",
+        " S "
+      ],
+      "key": {
+        "X": { "item": "minecraft:ender_pearl" },
+        "S": { "item": "minecraft:stick" }
+      },
+      "result": {
+        "item": "legendswords:shadow_reaper",
+        "count": 1
+      }
+    }

@@ -1,0 +1,16 @@
+{
+      "type": "minecraft:crafting_shaped",
+      "pattern": [
+        " X ",
+        " X ",
+        " S "
+      ],
+      "key": {
+        "X": { "item": "minecraft:glowstone_dust" },
+        "S": { "item": "minecraft:stick" }
+      },
+      "result": {
+        "item": "legendswords:holy_blade",
+        "count": 1
+      }
+    }

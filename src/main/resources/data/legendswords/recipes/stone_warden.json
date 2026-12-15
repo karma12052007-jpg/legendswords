@@ -1,0 +1,16 @@
+{
+      "type": "minecraft:crafting_shaped",
+      "pattern": [
+        " X ",
+        " X ",
+        " S "
+      ],
+      "key": {
+        "X": { "item": "minecraft:obsidian" },
+        "S": { "item": "minecraft:stick" }
+      },
+      "result": {
+        "item": "legendswords:stone_warden",
+        "count": 1
+      }
+    }
