@@ -8,7 +8,6 @@ import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -158,7 +157,7 @@ public final class SwordSkills {
         final Vec3 dir = player.getLookAngle().normalize();
         final Vec3 right = new Vec3(-dir.z, 0, dir.x).normalize();
         final Vec3 base = player.position().add(dir.scale(3)).add(0, 0.2, 0);
-        level.playSound(null, player.blockPosition(), SoundEvents.FIRE_IGNITE, SoundSource.PLAYERS, 1f, 0.8f);
+        level.playSound(null, player.blockPosition(), SoundEvents.FLINTANDSTEEL_USE, SoundSource.PLAYERS, 1f, 0.8f);
         for (int t = 0; t < 20; t++) {
             schedule(level, t * 4, () -> {
                 for (int k = -2; k <= 2; k++) {
@@ -534,11 +533,9 @@ public final class SwordSkills {
                 }
                 for (LivingEntity e : targetsAround(level, player, target, 2.2)) {
                     if (e == player) continue;
-                    if (e.getType().is(EntityTypeTags.UNDEAD)) {
+                    if (e instanceof Monster) {
                         e.hurt(player.damageSources().magic(), 10f);
                         e.setSecondsOnFire(3);
-                    } else if (e instanceof Monster) {
-                        e.hurt(player.damageSources().magic(), 4f);
                     }
                 }
             });
@@ -567,7 +564,7 @@ public final class SwordSkills {
                 ringParticles(level, ParticleTypes.END_ROD, center, 5, 20, 0.5);
                 for (LivingEntity e : targetsAround(level, player, center, 5.5)) {
                     if (e == player) continue;
-                    if (e.getType().is(EntityTypeTags.UNDEAD)) {
+                    if (e instanceof Monster) {
                         e.setSecondsOnFire(2);
                         e.hurt(player.damageSources().magic(), 2f);
                     }
@@ -576,3 +573,4 @@ public final class SwordSkills {
         }
     }
 }
+
