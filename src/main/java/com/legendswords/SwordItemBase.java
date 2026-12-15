@@ -185,9 +185,16 @@ public class SwordItemBase extends SwordItem {
         int ticks = cooldownTicks(ability, skill);
         arr[skill - 1] = now + ticks * 50L;
 
-        if (level instanceof ServerLevel server) {
-            SwordSkills.cast(ability, skill, server, player);
+               if (level instanceof ServerLevel server) {
+            try {
+                SwordSkills.cast(ability, skill, server, player);
+            } catch (Exception ex) {
+                ex.printStackTrace();
+                player.displayClientMessage(
+                        Component.literal("Ошибка скила: " + ex), false);
+            }
         }
+
 
         player.displayClientMessage(
                 Component.literal("✦ " + SKILLS[ability.ordinal()][skill - 1]).withStyle(colorOf(ability)), true);
