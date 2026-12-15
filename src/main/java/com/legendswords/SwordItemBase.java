@@ -15,8 +15,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.core.particles.ParticleTypes;
@@ -38,7 +38,7 @@ public class SwordItemBase extends SwordItem {
         this.ability = ability;
     }
 
-    // подсказка при наведении: иконка + название + способности + управление
+    // подсказка при наведении: иконка + название + пассивка + три скила
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         String key = "tooltip.legendswords." + ability.name().toLowerCase() + ".";
@@ -60,7 +60,9 @@ public class SwordItemBase extends SwordItem {
         tooltip.add(Component.literal(String.valueOf(icon)).withStyle(ICON_FONT).append(" ").append(title));
 
         tooltip.add(Component.translatable(key + "passive").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable(key + "active").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable(key + "skill1").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable(key + "skill2").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable(key + "skill3").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.legendswords.hint").withStyle(ChatFormatting.DARK_GRAY));
     }
 
@@ -100,7 +102,7 @@ public class SwordItemBase extends SwordItem {
         return super.hurtEnemy(stack, target, attacker);
     }
 
-    // активная ПКМ + пассивная в руке
+    // пассивная в руке
     @Override
     public void inventoryTick(ItemStack stack, Level level, net.minecraft.world.entity.Entity entity, int slot, boolean selected) {
         if (!selected || !(entity instanceof LivingEntity holder)) return;
@@ -121,7 +123,8 @@ public class SwordItemBase extends SwordItem {
         }
     }
 
-    // ПКМ
+    // ПКМ: выбираем скил по модификаторам
+    // обычный ПКМ - скил 1, Shift+ПКМ - скил 2, Ctrl+ПКМ (во время бега) - скил 3
     @Override
     public net.minecraft.world.InteractionResultHolder<ItemStack> use(
             net.minecraft.world.level.Level level,
@@ -132,72 +135,18 @@ public class SwordItemBase extends SwordItem {
 
         if (!level.isClientSide) {
             ServerLevel server = (ServerLevel) level;
-            switch (ability) {
-                case FLAME -> {
-                    level.playSound(null, player.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1f, 1f);
-                    server.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY(), player.getZ(), 40, 2, 0.5, 2, 0.05);
-                    for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(4))) {
-                        if (e != player) e.setSecondsOnFire(8);
-                    }
-                }
-                case FROST -> {
-                    level.playSound(null, player.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1f, 1f);
-                    server.sendParticles(ParticleTypes.SNOWFLAKE, player.getX(), player.getY(), player.getZ(), 40, 2, 0.5, 2, 0.05);
-                    for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(4))) {
-                        if (e != player) {
-                            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200, 2));
-                            e.hurt(player.damageSources().freeze(), 3f);
-                        }
-                    }
-                }
-                case THUNDER -> {
-                    level.playSound(null, player.blockPosition(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 1f, 1f);
-                    LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(server);
-                    if (bolt != null) {
-                        bolt.moveTo(player.position());
-                        server.addFreshEntity(bolt);
-                        player.hurt(player.damageSources().lightningBolt(), 0f);
-                    }
-                }
-                case VENOM -> {
-                    level.playSound(null, player.blockPosition(), SoundEvents.SPLASH_POTION_THROW, SoundSource.PLAYERS, 1f, 1f);
-                    server.sendParticles(ParticleTypes.EFFECT, player.getX(), player.getY(), player.getZ(), 40, 2, 0.5, 2, 0.05);
-                    for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(4))) {
-                        if (e != player) e.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 1));
-                    }
-                }
-                case BLOOD -> {
-                    level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1f, 1f);
-                    player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 400, 1));
-                }
-                case STONE -> {
-                    level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1f, 1f);
-                    server.sendParticles(ParticleTypes.EXPLOSION, player.getX(), player.getY(), player.getZ(), 10, 1, 1, 1, 0);
-                    for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(5))) {
-                        if (e != player) {
-                            e.knockback(1.5, player.getX() - e.getX(), player.getZ() - e.getZ());
-                            e.hurt(player.damageSources().playerAttack(player), 4f);
-                        }
-                    }
-                }
-                case SHADOW -> {
-                    level.playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1f, 1f);
-                    server.sendParticles(ParticleTypes.PORTAL, player.getX(), player.getY(), player.getZ(), 40, 1, 1, 1, 0.2);
-                    var look = player.getLookAngle().normalize();
-                    var dest = player.position().add(look.scale(8));
-                    player.teleportTo(dest.x, dest.y, dest.z);
-                    server.sendParticles(ParticleTypes.PORTAL, dest.x, dest.y, dest.z, 40, 1, 1, 1, 0.2);
-                }
-                case HOLY -> {
-                    level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1f, 1f);
-                    server.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY(), player.getZ(), 40, 1, 1, 1, 0.05);
-                    for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(4))) {
-                        if (e instanceof Monster) e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 100, 0));
-                    }
-                    player.heal(4f);
-                }
+            int skill;
+            if (player.isShiftKeyDown()) {
+                skill = 2;
+            } else if (player.isSprinting()) {
+                skill = 3;
+            } else {
+                skill = 1;
             }
-            player.getCooldowns().addCooldown(stack.getItem(), 60);
+
+            int cd = SwordSkills.cast(this.ability, skill, server, player);
+            if (cd < 10) cd = 10;
+            player.getCooldowns().addCooldown(stack.getItem(), cd);
         }
         return net.minecraft.world.InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
