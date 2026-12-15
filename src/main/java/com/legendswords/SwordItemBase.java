@@ -8,6 +8,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.SwordItem;
@@ -130,7 +131,7 @@ public class SwordItemBase extends SwordItem {
                 }
                 case BLOOD -> {
                     level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1f, 1f);
-                    holder.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 400, 1));
+                    player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 400, 1));
                 }
                 case STONE -> {
                     level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1f, 1f);
@@ -156,11 +157,11 @@ public class SwordItemBase extends SwordItem {
                     for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(4))) {
                         if (e instanceof Monster) e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 100, 0));
                     }
-                    holder.heal(4f);
+                    player.heal(4f);
                 }
             }
             player.getCooldowns().addCooldown(stack.getItem(), 60);
         }
-        return net.minecraft.world.InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        return net.minecraft.world.InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
 }
