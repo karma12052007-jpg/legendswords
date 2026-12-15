@@ -1,0 +1,16 @@
+{
+      "type": "minecraft:crafting_shaped",
+      "pattern": [
+        " X ",
+        " X ",
+        " S "
+      ],
+      "key": {
+        "X": { "item": "minecraft:blaze_rod" },
+        "S": { "item": "minecraft:stick" }
+      },
+      "result": {
+        "item": "legendswords:flame_blade",
+        "count": 1
+      }
+    }

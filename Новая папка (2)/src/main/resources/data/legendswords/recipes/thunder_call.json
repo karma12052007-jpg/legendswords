@@ -1,0 +1,16 @@
+{
+      "type": "minecraft:crafting_shaped",
+      "pattern": [
+        " X ",
+        " X ",
+        " S "
+      ],
+      "key": {
+        "X": { "item": "minecraft:lightning_rod" },
+        "S": { "item": "minecraft:stick" }
+      },
+      "result": {
+        "item": "legendswords:thunder_call",
+        "count": 1
+      }
+    }
